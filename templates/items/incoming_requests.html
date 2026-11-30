@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %} - Incoming Requests{% endblock %}
+{% block content %}
+<h2>Requests for My Items</h2>
+<table border="1" cellpadding="4">
+    <tr><th>Item</th><th>Borrower</th><th>Message</th><th>Status</th><th>Return due</th><th>Actions</th></tr>
+    {% for r in requests %}
+    <tr>
+        <td>{{ r.item.name }}</td>
+        <td>{{ r.borrower.username }}</td>
+        <td>{{ r.note|default:"-" }}</td>
+        <td>{{ r.get_status_display }}</td>
+        <td>{% if r.return_due %}{{ r.return_due|date:"M d, Y h:i A" }}{% else %}-{% endif %}</td>
+        <td>
+            {% if r.status == "PENDING" %}
+                <a href="{% url 'approve_request' r.pk %}">Approve</a>
+                <form method="post" action="{% url 'decline_request' r.pk %}" style="display:inline">
+                    {% csrf_token %}<button type="submit">Decline</button>
+                </form>
+            {% elif r.status == "APPROVED" %}
+                <form method="post" action="{% url 'mark_returned' r.pk %}" style="display:inline">
+                    {% csrf_token %}<button type="submit">Mark returned</button>
+                </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No one has requested your items yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
