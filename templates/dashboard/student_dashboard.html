@@ -3,8 +3,9 @@
 <h2>Student Dashboard</h2>
 <p>Welcome, {{ user.first_name|default:user.username }}! ({{ user.get_role_display }})</p>
 <ul>
+    <li><a href="{% url 'item_list' %}">Browse items to borrow</a></li>
+    <li><a href="{% url 'my_items' %}">My posted items (lending)</a></li>
     <li>Items I'm borrowing: coming soon</li>
-    <li>Items I'm lending: coming soon</li>
     <li>Return reminders: coming soon</li>
 </ul>
 <a href="{% url 'profile' %}">View profile</a>
