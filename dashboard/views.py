@@ -4,6 +4,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
 from accounts.models import CustomUser
+from datetime import timedelta
+from django.utils import timezone
+from items.models import BorrowRequest
 
 
 class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -29,6 +32,27 @@ def dashboard_redirect(request):
 class StudentDashboardView(RoleRequiredMixin, TemplateView):
     template_name = "dashboard/student_dashboard.html"
     required_role = CustomUser.Role.STUDENT
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+        now = timezone.now()
+        soon = now + timedelta(hours=24)
+
+        active = BorrowRequest.objects.filter(
+            borrower=user, status=BorrowRequest.Status.APPROVED
+        ).select_related("item", "item__owner")
+
+        context["overdue"] = active.filter(return_due__lt=now)
+        context["due_soon"] = active.filter(return_due__gte=now, return_due__lte=soon)
+        context["active_borrows"] = active.filter(return_due__gt=soon)
+        context["pending_incoming"] = BorrowRequest.objects.filter(
+            item__owner=user, status=BorrowRequest.Status.PENDING
+        ).count()
+        context["lent_overdue"] = BorrowRequest.objects.filter(
+            item__owner=user, status=BorrowRequest.Status.APPROVED, return_due__lt=now
+        ).select_related("item", "borrower")
+        return context
 
 
 class AdminDashboardView(RoleRequiredMixin, TemplateView):

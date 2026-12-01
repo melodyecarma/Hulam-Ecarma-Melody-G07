@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %} - Request {{ item.name }}{% endblock %}
+{% block content %}
+<h2>Request to borrow: {{ item.name }}</h2>
+<p>Lender: {{ item.owner.username }}</p>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Send request</button>
+    <a href="{% url 'item_detail' item.pk %}">Cancel</a>
+</form>
+{% endblock %}

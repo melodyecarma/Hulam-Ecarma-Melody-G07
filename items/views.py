@@ -1,11 +1,16 @@
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.db import transaction
 from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
+from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
-from .forms import ItemForm
-from .models import Category, Item
+from .forms import ApproveRequestForm, BorrowRequestForm, ItemForm
+from .models import BorrowRequest, Category, Item
 
 
 class OwnerOrAdminMixin(UserPassesTestMixin):
@@ -85,3 +90,129 @@ class ItemDeleteView(LoginRequiredMixin, OwnerOrAdminMixin, DeleteView):
     def form_valid(self, form):
         messages.success(self.request, "Item deleted.")
         return super().form_valid(form)
+
+@login_required
+def request_borrow(request, pk):
+    item = get_object_or_404(Item, pk=pk)
+
+    if item.owner == request.user:
+        messages.error(request, "You can't borrow your own item.")
+        return redirect("item_detail", pk=pk)
+    if item.status != Item.Status.AVAILABLE:
+        messages.error(request, "This item is not available right now.")
+        return redirect("item_detail", pk=pk)
+    if BorrowRequest.objects.filter(
+        item=item, borrower=request.user, status=BorrowRequest.Status.PENDING
+    ).exists():
+        messages.error(request, "You already have a pending request for this item.")
+        return redirect("my_borrowings")
+
+    if request.method == "POST":
+        form = BorrowRequestForm(request.POST)
+        if form.is_valid():
+            borrow = form.save(commit=False)
+            borrow.item = item
+            borrow.borrower = request.user
+            borrow.save()
+            messages.success(request, "Borrow request sent to the lender.")
+            return redirect("my_borrowings")
+    else:
+        form = BorrowRequestForm()
+    return render(request, "items/request_form.html", {"form": form, "item": item})
+
+
+class MyBorrowingsView(LoginRequiredMixin, ListView):
+    model = BorrowRequest
+    template_name = "items/my_borrowings.html"
+    context_object_name = "requests"
+
+    def get_queryset(self):
+        return BorrowRequest.objects.filter(borrower=self.request.user).select_related(
+            "item", "item__owner"
+        )
+
+
+class IncomingRequestsView(LoginRequiredMixin, ListView):
+    model = BorrowRequest
+    template_name = "items/incoming_requests.html"
+    context_object_name = "requests"
+
+    def get_queryset(self):
+        return BorrowRequest.objects.filter(item__owner=self.request.user).select_related(
+            "item", "borrower"
+        )
+
+
+@login_required
+def approve_request(request, pk):
+    # Only the item's owner can reach this (others get a 404)
+    borrow = get_object_or_404(
+        BorrowRequest.objects.select_related("item"), pk=pk, item__owner=request.user
+    )
+    if borrow.status != BorrowRequest.Status.PENDING:
+        messages.error(request, "This request is no longer pending.")
+        return redirect("incoming_requests")
+    if borrow.item.status != Item.Status.AVAILABLE:
+        messages.error(request, "This item is not available to lend right now.")
+        return redirect("incoming_requests")
+
+    form = ApproveRequestForm(request.POST or None, instance=borrow)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            borrow = form.save(commit=False)
+            borrow.status = BorrowRequest.Status.APPROVED
+            borrow.save()
+            borrow.item.status = Item.Status.BORROWED
+            borrow.item.save()
+            # Other pending requests for this item can no longer be fulfilled
+            BorrowRequest.objects.filter(
+                item=borrow.item, status=BorrowRequest.Status.PENDING
+            ).exclude(pk=borrow.pk).update(status=BorrowRequest.Status.DECLINED)
+        messages.success(request, "Request approved. The borrower can now see the return date.")
+        return redirect("incoming_requests")
+    return render(request, "items/approve_form.html", {"form": form, "borrow": borrow})
+
+
+@login_required
+@require_POST
+def decline_request(request, pk):
+    borrow = get_object_or_404(BorrowRequest, pk=pk, item__owner=request.user)
+    if borrow.status != BorrowRequest.Status.PENDING:
+        messages.error(request, "This request is no longer pending.")
+    else:
+        borrow.status = BorrowRequest.Status.DECLINED
+        borrow.save()
+        messages.success(request, "Request declined.")
+    return redirect("incoming_requests")
+
+
+@login_required
+@require_POST
+def cancel_request(request, pk):
+    borrow = get_object_or_404(BorrowRequest, pk=pk, borrower=request.user)
+    if borrow.status != BorrowRequest.Status.PENDING:
+        messages.error(request, "Only pending requests can be cancelled.")
+    else:
+        borrow.status = BorrowRequest.Status.CANCELLED
+        borrow.save()
+        messages.success(request, "Request cancelled.")
+    return redirect("my_borrowings")
+
+
+@login_required
+@require_POST
+def mark_returned(request, pk):
+    borrow = get_object_or_404(
+        BorrowRequest.objects.select_related("item"), pk=pk, item__owner=request.user
+    )
+    if borrow.status != BorrowRequest.Status.APPROVED:
+        messages.error(request, "Only approved (active) borrows can be marked as returned.")
+        return redirect("incoming_requests")
+    with transaction.atomic():
+        borrow.status = BorrowRequest.Status.RETURNED
+        borrow.returned_at = timezone.now()
+        borrow.save()
+        borrow.item.status = Item.Status.AVAILABLE
+        borrow.item.save()
+    messages.success(request, "Item marked as returned and available again.")
+    return redirect("incoming_requests")
