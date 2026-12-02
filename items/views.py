@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -117,9 +117,11 @@ def request_borrow(request, pk):
             borrow = form.save(commit=False)
             borrow.item = item
             borrow.borrower = request.user
-            borrow.save()
-            messages.success(request, "Borrow request sent to the lender.")
-            return redirect("my_borrowings")
+            try:
+                borrow.save()
+            except IntegrityError:
+                messages.error(request, "You already have a pending request for this item.")
+                return redirect("my_borrowings")
     else:
         form = BorrowRequestForm()
     return render(request, "items/request_form.html", {"form": form, "item": item})
