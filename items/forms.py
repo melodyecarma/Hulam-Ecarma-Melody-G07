@@ -29,6 +29,12 @@ class ItemForm(forms.ModelForm):
             raise forms.ValidationError("Item name must be at least 3 characters.")
         return name
 
+    def clean_description(self):
+        description = self.cleaned_data["description"].strip()
+        if len(description) > 500:
+            raise forms.ValidationError("Description must be 500 characters or fewer.")
+        return description
+
 
 class BorrowRequestForm(forms.ModelForm):
     class Meta:
@@ -36,6 +42,12 @@ class BorrowRequestForm(forms.ModelForm):
         fields = ["note"]
         widgets = {"note": forms.Textarea(attrs={"rows": 3})}
         labels = {"note": "Message to the lender (optional)"}
+
+    def clean_note(self):
+        note = self.cleaned_data["note"].strip()
+        if len(note) > 300:
+            raise forms.ValidationError("Message must be 300 characters or fewer.")
+        return note
 
 
 class ApproveRequestForm(forms.ModelForm):

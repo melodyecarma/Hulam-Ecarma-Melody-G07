@@ -14,11 +14,11 @@
         <td>
             {% if r.status == "PENDING" %}
                 <a href="{% url 'approve_request' r.pk %}">Approve</a>
-                <form method="post" action="{% url 'decline_request' r.pk %}" style="display:inline">
+                <form method="post" action="{% url 'decline_request' r.pk %}" style="display:inline" onsubmit="return confirm('Decline this request?');">
                     {% csrf_token %}<button type="submit">Decline</button>
                 </form>
             {% elif r.status == "APPROVED" %}
-                <form method="post" action="{% url 'mark_returned' r.pk %}" style="display:inline">
+                <form method="post" action="{% url 'mark_returned' r.pk %}" style="display:inline" onsubmit="return confirm('Mark this item as returned?');">
                     {% csrf_token %}<button type="submit">Mark returned</button>
                 </form>
             {% endif %}
