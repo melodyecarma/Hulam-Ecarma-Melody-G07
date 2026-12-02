@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -88,8 +88,17 @@ class ItemDeleteView(LoginRequiredMixin, OwnerOrAdminMixin, DeleteView):
     success_url = reverse_lazy("my_items")
 
     def form_valid(self, form):
+        try:
+            response = super().form_valid(form)
+        except ProtectedError:
+            messages.error(
+                self.request,
+                "This item has borrow history and can't be deleted. "
+                "Set its status to Unavailable instead.",
+            )
+            return redirect("my_items")
         messages.success(self.request, "Item deleted.")
-        return super().form_valid(form)
+        return response
 
 @login_required
 def request_borrow(request, pk):

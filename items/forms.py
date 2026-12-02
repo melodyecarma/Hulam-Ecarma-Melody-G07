@@ -9,6 +9,20 @@ class ItemForm(forms.ModelForm):
         model = Item
         fields = ["name", "category", "description", "condition", "status"]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        status = self.fields["status"]
+        if self.instance.pk and self.instance.status == Item.Status.BORROWED:
+            # Status is managed by the borrow workflow while the item is out
+            status.disabled = True
+            status.help_text = "Status is managed automatically while this item is borrowed."
+        else:
+            # Owners can only toggle Available / Unavailable by hand
+            status.choices = [
+                (value, label) for value, label in Item.Status.choices
+                if value != Item.Status.BORROWED
+            ]
+
     def clean_name(self):
         name = self.cleaned_data["name"].strip()
         if len(name) < 3:
