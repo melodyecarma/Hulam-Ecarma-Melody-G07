@@ -58,12 +58,12 @@ class BorrowRequest(models.Model):
 
     item = models.ForeignKey(
         Item,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="borrow_requests",
     )
     borrower = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="borrow_requests",
     )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
