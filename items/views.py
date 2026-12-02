@@ -131,6 +131,8 @@ def request_borrow(request, pk):
             except IntegrityError:
                 messages.error(request, "You already have a pending request for this item.")
                 return redirect("my_borrowings")
+            messages.success(request, "Borrow request sent to the lender.")
+            return redirect("my_borrowings")
     else:
         form = BorrowRequestForm()
     return render(request, "items/request_form.html", {"form": form, "item": item})
