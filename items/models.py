@@ -74,6 +74,13 @@ class BorrowRequest(models.Model):
 
     class Meta:
         ordering = ["-requested_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["item", "borrower"],
+                condition=models.Q(status="PENDING"),
+                name="unique_pending_request_per_item_borrower",
+            ),
+        ]
 
     def __str__(self):
         return f"{self.borrower} -> {self.item.name} ({self.status})"

@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -104,6 +104,10 @@ class ItemDeleteView(LoginRequiredMixin, OwnerOrAdminMixin, DeleteView):
 def request_borrow(request, pk):
     item = get_object_or_404(Item, pk=pk)
 
+    if request.user.role != "STUDENT":
+        messages.error(request, "Only students can borrow items.")
+        return redirect("item_detail", pk=pk)
+
     if item.owner == request.user:
         messages.error(request, "You can't borrow your own item.")
         return redirect("item_detail", pk=pk)
@@ -122,7 +126,11 @@ def request_borrow(request, pk):
             borrow = form.save(commit=False)
             borrow.item = item
             borrow.borrower = request.user
-            borrow.save()
+            try:
+                borrow.save()
+            except IntegrityError:
+                messages.error(request, "You already have a pending request for this item.")
+                return redirect("my_borrowings")
             messages.success(request, "Borrow request sent to the lender.")
             return redirect("my_borrowings")
     else:

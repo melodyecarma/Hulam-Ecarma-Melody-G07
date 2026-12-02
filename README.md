@@ -151,5 +151,24 @@ docs/        PD2 completion report
 - `develop`: integration branch
 - `feature/<name>`: one branch per feature, merged into `develop` through a Pull Request
 
+
+## Running the tests
+
+The automated tests cover the core feature (items and borrowing) and the access-control rules.
+
+```
+python manage.py test
+```
+
+To run only the core feature tests:
+
+```
+python manage.py test items
+```
+
+Tests run against a temporary in-memory SQLite database (configured in `hulam/settings.py` when `test` is in the command), so they never touch your Supabase data. All tests should finish with `OK`.
+
+What the tests check: login is required, valid and invalid item input, a user cannot edit, delete, approve, or cancel another user's records, the return date cannot be in the past, duplicate pending requests are blocked, and items with borrow history cannot be deleted.
+
 ## Author
 Ecarma, Melody: Section G07

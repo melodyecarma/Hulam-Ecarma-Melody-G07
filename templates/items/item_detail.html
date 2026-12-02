@@ -11,10 +11,12 @@
 </ul>
 <p>{{ item.description|default:"No description." }}</p>
 
-{% if item.owner != user and item.status == "AVAILABLE" %}
-    <p><a href="{% url 'request_borrow' item.pk %}">Request to borrow</a></p>
-{% elif item.owner != user %}
-    <p><em>This item is currently not available.</em></p>
+{% if user.role == "STUDENT" and item.owner != user %}
+    {% if item.status == "AVAILABLE" %}
+        <p><a href="{% url 'request_borrow' item.pk %}">Request to borrow</a></p>
+    {% else %}
+        <p><em>This item is currently not available.</em></p>
+    {% endif %}
 {% endif %}
 
 {% if item.owner == user or user.role == "ADMIN" %}
