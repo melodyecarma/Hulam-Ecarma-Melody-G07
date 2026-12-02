@@ -95,6 +95,10 @@ class ItemDeleteView(LoginRequiredMixin, OwnerOrAdminMixin, DeleteView):
 def request_borrow(request, pk):
     item = get_object_or_404(Item, pk=pk)
 
+    if request.user.role != "STUDENT":
+        messages.error(request, "Only students can borrow items.")
+        return redirect("item_detail", pk=pk)
+
     if item.owner == request.user:
         messages.error(request, "You can't borrow your own item.")
         return redirect("item_detail", pk=pk)
