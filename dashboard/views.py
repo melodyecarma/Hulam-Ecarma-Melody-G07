@@ -6,7 +6,7 @@ from django.views.generic import TemplateView
 from accounts.models import CustomUser
 from datetime import timedelta
 from django.utils import timezone
-from items.models import BorrowRequest
+from items.models import BorrowRequest, Item
 
 
 class RoleRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -62,4 +62,13 @@ class AdminDashboardView(RoleRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["users"] = CustomUser.objects.order_by("-date_joined")
+        context["total_items"] = Item.objects.count()
+        context["borrowed_items"] = Item.objects.filter(status=Item.Status.BORROWED).count()
+        context["pending_requests"] = BorrowRequest.objects.filter(
+            status=BorrowRequest.Status.PENDING
+        ).count()
+        context["overdue_borrows"] = BorrowRequest.objects.filter(
+            status=BorrowRequest.Status.APPROVED, return_due__lt=timezone.now()
+        ).count()
+        context["recent_items"] = Item.objects.select_related("owner", "category")[:5]
         return context

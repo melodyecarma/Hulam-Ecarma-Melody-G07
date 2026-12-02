@@ -2,6 +2,29 @@
 {% block content %}
 <h2>Admin Dashboard</h2>
 <p>Welcome, {{ user.username }}! ({{ user.get_role_display }})</p>
+<h3>Items overview</h3>
+<ul>
+    <li>Total items posted: {{ total_items }}</li>
+    <li>Currently borrowed: {{ borrowed_items }}</li>
+    <li>Pending borrow requests: {{ pending_requests }}</li>
+    <li>Overdue returns: {{ overdue_borrows }}</li>
+</ul>
+
+<h4>Latest posted items</h4>
+<table border="1" cellpadding="4">
+    <tr><th>Item</th><th>Owner</th><th>Category</th><th>Status</th></tr>
+    {% for item in recent_items %}
+    <tr>
+        <td><a href="{% url 'item_detail' item.pk %}">{{ item.name }}</a></td>
+        <td>{{ item.owner.username }}</td>
+        <td>{{ item.category }}</td>
+        <td>{{ item.get_status_display }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No items posted yet.</td></tr>
+    {% endfor %}
+</table>
+<p><a href="{% url 'item_list' %}">Browse all items (open an item to edit or remove it)</a></p>
 <h3>All users</h3>
 <table border="1" cellpadding="4">
     <tr><th>Username</th><th>Email</th><th>Role</th><th>Active</th></tr>
