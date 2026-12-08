@@ -1,35 +1,119 @@
 <!DOCTYPE html>
-<html>
-<head><title>Hulam{% block title %}{% endblock %}</title></head>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hulam{% block title %}{% endblock %}</title>
+    <style>
+        :root {
+            --accent: #800000; --accent-dark: #5c0000; --accent-soft: #fbf1dc;
+            --gold: #d4a017;
+            --bg: #faf7f2; --card: #ffffff; --text: #1f2937; --muted: #6b7280; --line: #e8dfd0;
+            --ok: #15803d; --ok-bg: #dcfce7; --bad: #b91c1c; --bad-bg: #fee2e2;
+            --warn: #b45309; --warn-bg: #fef3c7; --info: #1d4ed8; --info-bg: #dbeafe;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+               font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+               background: var(--bg); color: var(--text); line-height: 1.5; }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        h2 { margin: .2rem 0 1rem; font-size: 1.6rem; color: var(--accent-dark); }
+        h3 { margin: 1.5rem 0 .6rem; font-size: 1.2rem; }
+        h4 { margin: 1.2rem 0 .5rem; }
+        .container { width: 100%; max-width: 1000px; margin: 0 auto; padding: 0 1rem; }
+        main.container { flex: 1; padding-top: 1.5rem; padding-bottom: 2rem; }
+
+        /* Top bar */
+        .topbar { background: var(--card); border-bottom: 3px solid var(--gold); position: sticky; top: 0; z-index: 10; }
+        .topbar-inner { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1.2rem; padding: .7rem 1rem; }
+        .brand { font-size: 1.4rem; font-weight: 800; color: var(--accent); }
+        .brand:hover { text-decoration: none; }
+        .topbar nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+        .topbar nav a { padding: .35rem .7rem; border-radius: 8px; color: var(--text); font-size: .95rem; }
+        .topbar nav a:hover { background: var(--accent-soft); text-decoration: none; }
+        .topbar nav a.active { background: var(--accent-soft); color: var(--accent-dark); font-weight: 600; box-shadow: inset 0 -3px 0 var(--gold); }
+        .userbox { margin-left: auto; display: flex; align-items: center; gap: .7rem; font-size: .95rem; color: var(--muted); }
+        .userbox form { margin: 0; }
+        .userbox button { background: #fff; color: var(--accent); border: 1px solid var(--accent); padding: .3rem .8rem; }
+        .userbox button:hover { background: var(--accent-soft); }
+
+        /* Messages */
+        .alert { padding: .7rem 1rem; border-radius: 8px; margin-bottom: 1rem; border: 1px solid transparent; }
+        .alert-success { background: var(--ok-bg); color: var(--ok); border-color: #86efac; }
+        .alert-error { background: var(--bad-bg); color: var(--bad); border-color: #fca5a5; }
+        .alert-warning { background: var(--warn-bg); color: var(--warn); border-color: #fcd34d; }
+        .alert-info, .alert-debug { background: var(--info-bg); color: var(--info); border-color: #93c5fd; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--card);
+                border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: .5rem 0 1rem; }
+        th, td { border: 0; border-bottom: 1px solid var(--line); padding: .65rem .8rem; text-align: left; vertical-align: top; }
+        th { background: var(--accent-soft); color: var(--accent-dark); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+        tr:last-child td { border-bottom: 0; }
+
+        /* Forms */
+        form p { margin: 0 0 1rem; }
+        label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .25rem; }
+        input[type=text], input[type=email], input[type=password], input[type=number],
+        input[type=search], input[type=datetime-local], select, textarea {
+            width: 100%; max-width: 480px; padding: .55rem .7rem; font: inherit; background: #fff;
+            border: 1px solid #d6cbb8; border-radius: 8px; }
+        input:focus, select:focus, textarea:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+        .errorlist { list-style: none; margin: 0 0 .4rem; padding: .4rem .7rem; background: var(--bad-bg);
+                     color: var(--bad); border-radius: 8px; font-size: .9rem; }
+        .helptext { display: block; color: var(--muted); font-size: .85rem; margin-top: .25rem; }
+
+        /* Buttons */
+        button, .btn { font: inherit; font-weight: 600; cursor: pointer; border: 0; background: var(--accent);
+                       color: #fff; padding: .5rem 1rem; border-radius: 8px; display: inline-block; }
+        button:hover, .btn:hover { background: var(--accent-dark); text-decoration: none; }
+
+        footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 1.2rem 1rem;
+                 border-top: 3px solid var(--gold); background: var(--card); }
+    </style>
+</head>
 <body>
-<nav>
-    {% if user.is_authenticated %}
-        {% if user.role == "ADMIN" %}
-            <a href="{% url 'admin_dashboard' %}">Admin Dashboard</a>
-        {% else %}
-            <a href="{% url 'student_dashboard' %}">My Dashboard</a>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="{% url 'home' %}">Hulam</a>
+        {% with current=request.resolver_match.url_name %}
+        <nav>
+            {% if user.is_authenticated %}
+                {% if user.role == "ADMIN" %}
+                    <a href="{% url 'admin_dashboard' %}" class="{% if current == 'admin_dashboard' %}active{% endif %}">Admin Dashboard</a>
+                {% else %}
+                    <a href="{% url 'student_dashboard' %}" class="{% if current == 'student_dashboard' %}active{% endif %}">My Dashboard</a>
+                {% endif %}
+                <a href="{% url 'item_list' %}" class="{% if current == 'item_list' %}active{% endif %}">Browse Items</a>
+                <a href="{% url 'my_items' %}" class="{% if current == 'my_items' %}active{% endif %}">My Items</a>
+                <a href="{% url 'my_borrowings' %}" class="{% if current == 'my_borrowings' %}active{% endif %}">My Borrowings</a>
+                <a href="{% url 'incoming_requests' %}" class="{% if current == 'incoming_requests' %}active{% endif %}">Requests</a>
+                <a href="{% url 'profile' %}" class="{% if current == 'profile' %}active{% endif %}">Profile</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="{% if current == 'login' %}active{% endif %}">Log in</a>
+                <a href="{% url 'signup' %}" class="{% if current == 'signup' %}active{% endif %}">Sign up</a>
+            {% endif %}
+        </nav>
+        {% endwith %}
+        {% if user.is_authenticated %}
+        <div class="userbox">
+            <span>Hi, {{ user.username }}!</span>
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}<button type="submit">Log out</button>
+            </form>
+        </div>
         {% endif %}
-        <a href="{% url 'item_list' %}">Browse Items</a>
-        <a href="{% url 'my_items' %}">My Items</a>
-        <a href="{% url 'my_borrowings' %}">My Borrowings</a>
-        <a href="{% url 'incoming_requests' %}">Requests</a>
-        <a href="{% url 'profile' %}">Profile</a>
-        Hi, {{ user.username }}!
-        <form method="post" action="{% url 'logout' %}" style="display:inline">
-            {% csrf_token %}<button type="submit">Log out</button>
-        </form>
-    {% else %}
-        <a href="{% url 'login' %}">Log in</a>
-        <a href="{% url 'signup' %}">Sign up</a>
-    {% endif %}
-</nav>
-{% for message in messages %}
-    {% if message.tags == 'error' %}
-        <p style="color:red">{{ message }}</p>
-    {% else %}
-        <p style="color:green">{{ message }}</p>
-    {% endif %}
-{% endfor %}
-<main>{% block content %}{% endblock %}</main>
+    </div>
+</header>
+
+<main class="container">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+</main>
+
+<footer>{% block footer %}Hulam: lend and borrow small items with fellow CIT-U students{% endblock %}</footer>
 </body>
 </html>
