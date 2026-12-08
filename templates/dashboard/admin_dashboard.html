@@ -1,36 +1,47 @@
 {% extends "base.html" %}
+{% block title %} - Admin Dashboard{% endblock %}
 {% block content %}
 <h2>Admin Dashboard</h2>
-<p>Welcome, {{ user.username }}! ({{ user.get_role_display }})</p>
-<h3>Items overview</h3>
-<ul>
-    <li>Total items posted: {{ total_items }}</li>
-    <li>Currently borrowed: {{ borrowed_items }}</li>
-    <li>Pending borrow requests: {{ pending_requests }}</li>
-    <li>Overdue returns: {{ overdue_borrows }}</li>
-</ul>
+<p class="muted">Welcome, {{ user.username }}! <span class="badge">{{ user.get_role_display }}</span></p>
 
-<h4>Latest posted items</h4>
-<table border="1" cellpadding="4">
+<div class="stats">
+    <div class="stat"><div class="num">{{ total_items }}</div><div class="label">Items posted</div></div>
+    <div class="stat"><div class="num">{{ borrowed_items }}</div><div class="label">Currently borrowed</div></div>
+    <div class="stat"><div class="num">{{ pending_requests }}</div><div class="label">Pending requests</div></div>
+    <div class="stat"><div class="num">{{ overdue_borrows }}</div><div class="label">Overdue returns</div></div>
+</div>
+
+<div class="actions">
+    <a class="btn" href="{% url 'item_list' %}">Browse all items</a>
+    <a class="btn btn-outline" href="{% url 'admin:index' %}">Manage accounts (Django admin)</a>
+</div>
+
+<h3>Latest posted items</h3>
+<table>
     <tr><th>Item</th><th>Owner</th><th>Category</th><th>Status</th></tr>
     {% for item in recent_items %}
     <tr>
         <td><a href="{% url 'item_detail' item.pk %}">{{ item.name }}</a></td>
         <td>{{ item.owner.username }}</td>
         <td>{{ item.category }}</td>
-        <td>{{ item.get_status_display }}</td>
+        <td><span class="badge st-{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
     </tr>
     {% empty %}
     <tr><td colspan="4">No items posted yet.</td></tr>
     {% endfor %}
 </table>
-<p><a href="{% url 'item_list' %}">Browse all items (open an item to edit or remove it)</a></p>
+<p class="muted">Open an item to edit or remove it.</p>
+
 <h3>All users</h3>
-<table border="1" cellpadding="4">
+<table>
     <tr><th>Username</th><th>Email</th><th>Role</th><th>Active</th></tr>
     {% for u in users %}
-    <tr><td>{{ u.username }}</td><td>{{ u.email }}</td><td>{{ u.get_role_display }}</td><td>{{ u.is_active }}</td></tr>
+    <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email }}</td>
+        <td>{{ u.get_role_display }}</td>
+        <td>{{ u.is_active|yesno:"Yes,No" }}</td>
+    </tr>
     {% endfor %}
 </table>
-<p><a href="{% url 'admin:index' %}">Manage accounts (Django admin)</a></p>
 {% endblock %}
