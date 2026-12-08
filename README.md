@@ -170,5 +170,22 @@ Tests run against a temporary in-memory SQLite database (configured in `hulam/se
 
 What the tests check: login is required, valid and invalid item input, a user cannot edit, delete, approve, or cancel another user's records, the return date cannot be in the past, duplicate pending requests are blocked, and items with borrow history cannot be deleted.
 
+## Deployment
+Live site: https://hulam.onrender.com
+
+### Test accounts
+| Role | Username | Password |
+|------|----------|----------|
+| Student | Nemumero | HulamBorrow#2026 |
+| Student | asteleda | HulamLend#2026 |
+| Administrator | hulam_admin | hulampass123 |
+
+### Deployment steps
+1. Created a PostgreSQL database on Supabase.
+2. Created a Web Service on Render connected to the `main` branch.
+3. Set environment variables: `SECRET_KEY`, `DEBUG=False`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, `DB_SSLMODE=require`.
+4. Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+5. Start command: `gunicorn hulam.wsgi:application`
+
 ## Author
 Ecarma, Melody: Section G07
