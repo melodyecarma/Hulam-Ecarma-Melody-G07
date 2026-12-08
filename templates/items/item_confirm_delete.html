@@ -2,10 +2,14 @@
 {% block title %} - Delete Item{% endblock %}
 {% block content %}
 <h2>Delete item</h2>
-<p>Are you sure you want to delete "{{ object.name }}"?</p>
+<div class="callout callout-bad">
+    Are you sure you want to delete <strong>"{{ object.name }}"</strong>? This can't be undone.
+</div>
 <form method="post">
     {% csrf_token %}
-    <button type="submit">Yes, delete</button>
-    <a href="{% url 'my_items' %}">Cancel</a>
+    <div class="form-actions">
+        <button type="submit">Yes, delete</button>
+        <a class="btn btn-outline" href="{% url 'my_items' %}">Cancel</a>
+    </div>
 </form>
 {% endblock %}
