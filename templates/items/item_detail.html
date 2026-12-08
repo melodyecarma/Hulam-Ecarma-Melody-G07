@@ -2,26 +2,33 @@
 {% block title %} - {{ item.name }}{% endblock %}
 {% block content %}
 <h2>{{ item.name }}</h2>
-<ul>
-    <li>Category: {{ item.category }}</li>
-    <li>Condition: {{ item.get_condition_display }}</li>
-    <li>Status: {{ item.get_status_display }}</li>
-    <li>Lender: {{ item.owner.username }} ({{ item.owner.department|default:"no department" }})</li>
-    <li>Posted: {{ item.created_at|date:"M d, Y" }}</li>
-</ul>
-<p>{{ item.description|default:"No description." }}</p>
 
-{% if user.role == "STUDENT" and item.owner != user %}
-    {% if item.status == "AVAILABLE" %}
-        <p><a href="{% url 'request_borrow' item.pk %}">Request to borrow</a></p>
-    {% else %}
-        <p><em>This item is currently not available.</em></p>
+<div class="card">
+    <p>
+        <span class="badge st-{{ item.status|lower }}">{{ item.get_status_display }}</span>
+        <span class="badge">Condition: {{ item.get_condition_display }}</span>
+        <span class="badge">{{ item.category }}</span>
+    </p>
+    <p>{{ item.description|default:"No description." }}</p>
+    <p class="muted">
+        Lender: {{ item.owner.username }} ({{ item.owner.department|default:"no department" }})
+        &middot; Posted {{ item.created_at|date:"M d, Y" }}
+    </p>
+</div>
+
+<div class="actions">
+    {% if user.role == "STUDENT" and item.owner != user %}
+        {% if item.status == "AVAILABLE" %}
+            <a class="btn" href="{% url 'request_borrow' item.pk %}">Request to borrow</a>
+        {% else %}
+            <span class="muted">This item is currently not available.</span>
+        {% endif %}
     {% endif %}
-{% endif %}
 
-{% if item.owner == user or user.role == "ADMIN" %}
-    <a href="{% url 'item_update' item.pk %}">Edit</a> |
-    <a href="{% url 'item_delete' item.pk %}">Delete</a>
-{% endif %}
-<p><a href="{% url 'item_list' %}">&larr; Back to items</a></p>
+    {% if item.owner == user or user.role == "ADMIN" %}
+        <a class="btn btn-outline" href="{% url 'item_update' item.pk %}">Edit</a>
+        <a class="btn btn-outline" href="{% url 'item_delete' item.pk %}">Delete</a>
+    {% endif %}
+    <a class="btn btn-outline" href="{% url 'item_list' %}">&larr; Back to items</a>
+</div>
 {% endblock %}
