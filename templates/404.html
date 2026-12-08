@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %} - Page not found{% endblock %}
 {% block content %}
-<h2>Page not found (404)</h2>
-<p>The page or item you're looking for doesn't exist or may have been removed.</p>
-<p><a href="{% url 'home' %}">Go to my dashboard</a> | <a href="{% url 'item_list' %}">Browse items</a></p>
+<div class="card error-card">
+    <p class="error-code">404</p>
+    <h2>Page not found</h2>
+    <p class="muted">The page or item you're looking for doesn't exist or may have been removed.</p>
+    <div class="actions">
+        <a class="btn" href="{% url 'home' %}">Go to my dashboard</a>
+        <a class="btn btn-outline" href="{% url 'item_list' %}">Browse items</a>
+    </div>
+</div>
 {% endblock %}
