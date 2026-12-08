@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %} - Access denied{% endblock %}
 {% block content %}
-<h2>Access denied (403)</h2>
-<p>You don't have permission to do that. You can only change your own items and requests.</p>
-<p><a href="{% url 'home' %}">Go to my dashboard</a> | <a href="{% url 'item_list' %}">Browse items</a></p>
+<div class="card error-card">
+    <p class="error-code">403</p>
+    <h2>Access denied</h2>
+    <p class="muted">You don't have permission to do that. You can only change your own items and requests.</p>
+    <div class="actions">
+        <a class="btn" href="{% url 'home' %}">Go to my dashboard</a>
+        <a class="btn btn-outline" href="{% url 'item_list' %}">Browse items</a>
+    </div>
+</div>
 {% endblock %}

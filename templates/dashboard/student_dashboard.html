@@ -1,11 +1,19 @@
 {% extends "base.html" %}
+{% block title %} - Dashboard{% endblock %}
 {% block content %}
 <h2>Student Dashboard</h2>
-<p>Welcome, {{ user.first_name|default:user.username }}! ({{ user.get_role_display }})</p>
+<p class="muted">Welcome, {{ user.first_name|default:user.username }}! <span class="badge">{{ user.get_role_display }}</span></p>
+
+<div class="actions">
+    <a class="btn" href="{% url 'item_list' %}">Browse items</a>
+    <a class="btn btn-outline" href="{% url 'my_items' %}">My posted items</a>
+    <a class="btn btn-outline" href="{% url 'my_borrowings' %}">My borrowings</a>
+    <a class="btn btn-outline" href="{% url 'profile' %}">View profile</a>
+</div>
 
 {% if overdue %}
-<div style="border:1px solid red; padding:8px; margin-bottom:8px">
-    <strong style="color:red">Overdue returns</strong>
+<div class="callout callout-bad">
+    <strong>Overdue returns</strong>
     <ul>
         {% for r in overdue %}
         <li>{{ r.item.name }}: was due {{ r.return_due|date:"M d, Y h:i A" }}. Please return it to {{ r.item.owner.username }}.</li>
@@ -15,8 +23,8 @@
 {% endif %}
 
 {% if due_soon %}
-<div style="border:1px solid orange; padding:8px; margin-bottom:8px">
-    <strong style="color:darkorange">Due within 24 hours</strong>
+<div class="callout callout-warn">
+    <strong>Due within 24 hours</strong>
     <ul>
         {% for r in due_soon %}
         <li>{{ r.item.name }}: due {{ r.return_due|date:"M d, Y h:i A" }} (lender: {{ r.item.owner.username }}).</li>
@@ -25,27 +33,24 @@
 </div>
 {% endif %}
 
-<h3>Items I'm borrowing</h3>
-<ul>
-    {% for r in active_borrows %}
-    <li>{{ r.item.name }}: return by {{ r.return_due|date:"M d, Y h:i A" }}</li>
-    {% empty %}
-    {% if not overdue and not due_soon %}<li>No active borrows.</li>{% endif %}
-    {% endfor %}
-</ul>
+<div class="card">
+    <h3>Items I'm borrowing</h3>
+    <ul>
+        {% for r in active_borrows %}
+        <li>{{ r.item.name }}: return by {{ r.return_due|date:"M d, Y h:i A" }}</li>
+        {% empty %}
+        {% if not overdue and not due_soon %}<li>No active borrows.</li>{% endif %}
+        {% endfor %}
+    </ul>
+</div>
 
-<h3>Items I'm lending</h3>
-<ul>
-    {% for r in lent_overdue %}
-    <li style="color:red">{{ r.item.name }} is overdue from {{ r.borrower.username }} (was due {{ r.return_due|date:"M d, Y h:i A" }}).</li>
-    {% endfor %}
-    <li>Pending requests: {{ pending_incoming }} (<a href="{% url 'incoming_requests' %}">view</a>)</li>
-</ul>
-
-<p>
-    <a href="{% url 'item_list' %}">Browse items</a> |
-    <a href="{% url 'my_items' %}">My posted items</a> |
-    <a href="{% url 'my_borrowings' %}">My borrowings</a> |
-    <a href="{% url 'profile' %}">View profile</a>
-</p>
+<div class="card">
+    <h3>Items I'm lending</h3>
+    <ul>
+        {% for r in lent_overdue %}
+        <li><strong>{{ r.item.name }}</strong> is overdue from {{ r.borrower.username }} (was due {{ r.return_due|date:"M d, Y h:i A" }}).</li>
+        {% endfor %}
+        <li>Pending requests: {{ pending_incoming }} (<a href="{% url 'incoming_requests' %}">view</a>)</li>
+    </ul>
+</div>
 {% endblock %}

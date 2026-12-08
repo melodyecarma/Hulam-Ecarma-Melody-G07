@@ -1,10 +1,15 @@
 {% extends "base.html" %}
+{% block title %} - Edit Profile{% endblock %}
 {% block content %}
 <h2>Edit Profile</h2>
-<form method="post" enctype="multipart/form-data">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save</button>
-    <a href="{% url 'profile' %}">Cancel</a>
-</form>
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit">Save</button>
+            <a class="btn btn-outline" href="{% url 'profile' %}">Cancel</a>
+        </div>
+    </form>
+</div>
 {% endblock %}
