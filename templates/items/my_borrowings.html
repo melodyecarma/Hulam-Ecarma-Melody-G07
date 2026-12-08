@@ -2,18 +2,19 @@
 {% block title %} - My Borrowings{% endblock %}
 {% block content %}
 <h2>Items I'm Borrowing</h2>
-<table border="1" cellpadding="4">
+
+<table>
     <tr><th>Item</th><th>Lender</th><th>Status</th><th>Return due</th><th>Action</th></tr>
     {% for r in requests %}
     <tr>
         <td><a href="{% url 'item_detail' r.item.pk %}">{{ r.item.name }}</a></td>
         <td>{{ r.item.owner.username }}</td>
-        <td>{{ r.get_status_display }}</td>
+        <td><span class="badge st-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
         <td>{% if r.return_due %}{{ r.return_due|date:"M d, Y h:i A" }}{% else %}-{% endif %}</td>
         <td>
             {% if r.status == "PENDING" %}
-            <form method="post" action="{% url 'cancel_request' r.pk %}" style="display:inline">
-                {% csrf_token %}<button type="submit">Cancel</button>
+            <form method="post" action="{% url 'cancel_request' r.pk %}" onsubmit="return confirm('Cancel this request?');">
+                {% csrf_token %}<button type="submit" class="btn-sm btn-outline">Cancel</button>
             </form>
             {% endif %}
         </td>
@@ -22,5 +23,7 @@
     <tr><td colspan="5">You haven't requested any items yet.</td></tr>
     {% endfor %}
 </table>
-<p><a href="{% url 'item_list' %}">Browse items</a></p>
+<div class="actions">
+    <a class="btn" href="{% url 'item_list' %}">Browse items</a>
+</div>
 {% endblock %}

@@ -2,11 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hulam - Something went wrong</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+               font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+               background: #faf7f2; color: #1f2937; }
+        .box { background: #fff; border: 1px solid #e8dfd0; border-top: 4px solid #d4a017; border-radius: 10px;
+               padding: 2rem; max-width: 520px; text-align: center; }
+        .code { font-size: 4rem; font-weight: 800; color: #800000; margin: 0; line-height: 1; }
+        h2 { color: #5c0000; }
+        p { color: #6b7280; }
+        a { display: inline-block; margin-top: .5rem; background: #800000; color: #fff; text-decoration: none;
+            padding: .5rem 1.2rem; border-radius: 8px; font-weight: 600; }
+    </style>
 </head>
 <body>
-    <h2>Something went wrong (500)</h2>
-    <p>Sorry, an unexpected error happened on our side. Please try again in a moment.</p>
-    <p><a href="/">Back to Hulam</a></p>
+    <div class="box">
+        <p class="code">500</p>
+        <h2>Something went wrong</h2>
+        <p>Sorry, an unexpected error happened on our side. Please try again in a moment.</p>
+        <a href="/">Back to Hulam</a>
+    </div>
 </body>
 </html>

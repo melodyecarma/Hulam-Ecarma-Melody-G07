@@ -2,10 +2,14 @@
 {% block title %} - {% if object %}Edit{% else %}Post{% endif %} Item{% endblock %}
 {% block content %}
 <h2>{% if object %}Edit item{% else %}Post an item{% endif %}</h2>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Save</button>
-    <a href="{% url 'my_items' %}">Cancel</a>
-</form>
+<div class="form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit">Save</button>
+            <a class="btn btn-outline" href="{% url 'my_items' %}">Cancel</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

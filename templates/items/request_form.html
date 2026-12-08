@@ -2,11 +2,15 @@
 {% block title %} - Request {{ item.name }}{% endblock %}
 {% block content %}
 <h2>Request to borrow: {{ item.name }}</h2>
-<p>Lender: {{ item.owner.username }}</p>
-<form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Send request</button>
-    <a href="{% url 'item_detail' item.pk %}">Cancel</a>
-</form>
+<p class="muted">Lender: {{ item.owner.username }}</p>
+<div class="form-card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button type="submit">Send request</button>
+            <a class="btn btn-outline" href="{% url 'item_detail' item.pk %}">Cancel</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

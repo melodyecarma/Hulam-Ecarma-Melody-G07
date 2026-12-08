@@ -2,18 +2,22 @@
 {% block title %} - My Items{% endblock %}
 {% block content %}
 <h2>My Items</h2>
-<p><a href="{% url 'item_create' %}">+ Post an item</a></p>
+<div class="actions">
+    <a class="btn" href="{% url 'item_create' %}">+ Post an item</a>
+</div>
 
-<table border="1" cellpadding="4">
+<table>
     <tr><th>Item</th><th>Category</th><th>Status</th><th>Actions</th></tr>
     {% for item in items %}
     <tr>
         <td><a href="{% url 'item_detail' item.pk %}">{{ item.name }}</a></td>
         <td>{{ item.category }}</td>
-        <td>{{ item.get_status_display }}</td>
+        <td><span class="badge st-{{ item.status|lower }}">{{ item.get_status_display }}</span></td>
         <td>
-            <a href="{% url 'item_update' item.pk %}">Edit</a> |
-            <a href="{% url 'item_delete' item.pk %}">Delete</a>
+            <div class="actions">
+                <a class="btn btn-sm btn-outline" href="{% url 'item_update' item.pk %}">Edit</a>
+                <a class="btn btn-sm btn-outline" href="{% url 'item_delete' item.pk %}">Delete</a>
+            </div>
         </td>
     </tr>
     {% empty %}
